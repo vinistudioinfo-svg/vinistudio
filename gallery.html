@@ -33,6 +33,11 @@ main{padding:0 7px 50px;max-width:1500px;margin:auto;background:#111}
 .count{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);color:#fff;font-size:.78rem;letter-spacing:1px}
 @media(max-width:900px){header{padding:0 5vw}}
 @media(max-width:560px){.grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}}
+@media(max-width:560px){
+ .grid.newborn-aligned{grid-auto-rows:auto!important;align-items:stretch}
+ .grid.newborn-aligned .tile{grid-row-end:auto!important;aspect-ratio:3/4;background:#111}
+ .grid.newborn-aligned .tile img{width:100%;height:100%;object-fit:contain}
+}
 @media(max-width:560px){.grid{gap:6px}}
 @media(max-width:560px){header{height:64px}.brand{font-size:1.65rem}.back{font-size:.68rem}.lightbox{padding:14px}.lbnav{width:42px;height:42px}.prev{left:8px}.next{right:8px}}
 </style>
@@ -90,6 +95,8 @@ function render(){
  const oldMobile=document.getElementById('mobileGallery');if(oldMobile)oldMobile.remove();
  if(!photos.length){empty.style.display='block';grid.style.display='none';return}
  empty.style.display='none';grid.style.display='grid';grid.innerHTML='';
+ const mobileNewborn=window.matchMedia('(max-width:560px)').matches&&category==='newborn';
+ grid.classList.toggle('newborn-aligned',mobileNewborn);
  photos.forEach((photo,i)=>{
   const button=document.createElement('button');button.className='tile';button.type='button';button.dataset.i=i;
   const img=document.createElement('img');img.loading=i<3?'eager':'lazy';img.decoding='async';img.alt=title+' photography by ViNi Studio';
