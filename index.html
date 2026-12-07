@@ -1211,7 +1211,7 @@ async function loadServiceCardCovers(){
       const match=Array.from(card.classList).includes('service-card')?card:null;
       if(!match)return;
       const link=card.getAttribute('onclick')||'';
-      const m=link.match(/category=([a-z]+)/);
+      const m=link.match(/(?:category=|openServiceGallery\(['"])([a-z]+)/);
       if(!m)return;
       const cat=m[1];
       const row=(data||[]).find(x=>x.category===cat);
