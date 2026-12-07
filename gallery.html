@@ -17,9 +17,9 @@ header{height:72px;padding:0 4.8vw;display:flex;align-items:center;justify-conte
 .back{color:var(--brown);text-decoration:none;font-size:.75rem;letter-spacing:1px;text-transform:uppercase}
 main{padding:0 7px 50px;max-width:1500px;margin:auto;background:#111}
 .status{text-align:center;color:var(--cream);padding:80px 10px;font-size:.9rem}
-.grid{display:block;column-count:3!important;column-width:auto!important;column-gap:10px;column-fill:balance;margin:0}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:6px;column-count:initial;column-width:initial;column-gap:0;row-gap:10px;gap:10px;margin:0}
 .mobile-gallery{display:none}
-.tile{display:inline-block;width:100%;min-width:0;border:0;padding:0;margin:0 0 10px;background:none;cursor:pointer;border-radius:0;overflow:hidden;line-height:0;break-inside:avoid;vertical-align:top}
+.tile{display:block;width:100%;min-width:0;min-height:0;border:0;padding:0;margin:0;background:none;cursor:pointer;border-radius:0;overflow:hidden;line-height:0;break-inside:avoid;vertical-align:top}
 .tile img{width:100%;height:auto;display:block;object-fit:contain}
 .tile:hover img{transform:scale(1.01)}
 .tile.image-error{background:#29221d;min-height:100px;display:flex;align-items:center;justify-content:center;color:#FAF6F0;font:12px 'DM Sans',sans-serif;line-height:1.4;padding:12px;text-align:center}
@@ -91,7 +91,7 @@ function render(){
  const grid=document.getElementById('grid'),status=document.getElementById('status'),empty=document.getElementById('empty');
  status.style.display='none';
  if(!photos.length){empty.style.display='block';grid.style.display='none';return}
- empty.style.display='none';grid.innerHTML='';grid.style.display='block';
+ empty.style.display='none';grid.innerHTML='';grid.style.display=window.matchMedia('(max-width:560px)').matches?'block':'grid';
  photos.forEach((photo,i)=>{
   const button=document.createElement('button');button.className='tile';button.type='button';button.dataset.i=i;
   const img=document.createElement('img');img.loading=i<3?'eager':'lazy';img.decoding='async';img.alt=title+' photography by ViNi Studio';
