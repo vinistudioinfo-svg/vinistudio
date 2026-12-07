@@ -68,7 +68,7 @@ const title=names[category]||'Gallery';
 document.title='ViNi Studio — '+title+' Gallery';
 let photos=[],index=0;
 function publicUrl(path){return client.storage.from('gallery').getPublicUrl(path).data.publicUrl}
-function render(){
+async function render(){
  const grid=document.getElementById('grid'),status=document.getElementById('status'),empty=document.getElementById('empty');
  status.style.display='none';
  if(!photos.length){empty.style.display='block';grid.style.display='none';return}
@@ -82,6 +82,12 @@ function render(){
    grid.appendChild(col);
    return col;
  });
+ const ratios=await Promise.all(photos.map(photo=>new Promise(resolve=>{
+   const image=new Image();
+   image.onload=()=>resolve((image.naturalHeight||1)/(image.naturalWidth||1));
+   image.onerror=()=>resolve(1);
+   image.src=publicUrl(photo.image_path);
+ })));
  const heights=Array(columnCount).fill(0);
  photos.forEach((photo,i)=>{
    const colIndex=heights.indexOf(Math.min(...heights));
@@ -94,14 +100,10 @@ function render(){
    img.decoding='async';
    img.src=publicUrl(photo.image_path);
    img.alt=title+' photography by ViNi Studio';
-   img.addEventListener('load',()=>{
-     const w=img.naturalWidth||1,h=img.naturalHeight||1;
-     heights[colIndex]+=h/w;
-   },{once:true});
    button.appendChild(img);
    columns[colIndex].appendChild(button);
    button.addEventListener('click',()=>openBox(i));
-   heights[colIndex]+=1;
+   heights[colIndex]+=ratios[i];
  });
 }
 async function load(){
