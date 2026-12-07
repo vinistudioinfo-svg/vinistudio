@@ -1236,6 +1236,7 @@ loadSitePhotos();
 function openServiceGallery(category){
   try{
     sessionStorage.setItem('viniGalleryReturn',JSON.stringify({scrollY:window.scrollY,category}));
+    sessionStorage.setItem('viniSkipLoader','1');
   }catch(e){}
   window.location.href='gallery.html?category='+encodeURIComponent(category);
 }
@@ -1255,9 +1256,19 @@ window.addEventListener('pageshow',()=>{
   }catch(e){}
 });
 
-// Loader
+// Loader: show on a fresh visit, skip when returning from a gallery.
 window.addEventListener('load',()=>{
-  setTimeout(()=>{document.getElementById('loader').classList.add('hide')},1800);
+  let skip=false;
+  try{
+    skip=sessionStorage.getItem('viniSkipLoader')==='1';
+    if(skip) sessionStorage.removeItem('viniSkipLoader');
+  }catch(e){}
+  const loader=document.getElementById('loader');
+  if(skip){
+    loader.classList.add('hide');
+  }else{
+    setTimeout(()=>loader.classList.add('hide'),1800);
+  }
 });
 
 // Nav scroll
