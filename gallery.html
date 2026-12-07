@@ -32,7 +32,7 @@ main{padding:0 7px 50px;max-width:1500px;margin:auto;background:#111}
 .prev{left:18px}.next{right:18px}
 .count{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);color:#fff;font-size:.78rem;letter-spacing:1px}
 @media(max-width:900px){header{padding:0 5vw}}
-@media(max-width:560px){.grid{display:none!important}.mobile-gallery{display:flex;flex-direction:column;gap:7px}.mobile-row{display:flex;gap:7px;width:100%;align-items:stretch}.mobile-tile{display:block;min-width:0;flex:var(--photo-ratio) 1 0;border:0;padding:0;margin:0;background:none;overflow:hidden;line-height:0}.mobile-tile img{display:block;width:100%;height:100%;object-fit:contain}}
+@media(max-width:560px){.grid{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}}
 @media(max-width:560px){.grid{gap:6px}}
 @media(max-width:560px){header{height:64px}.brand{font-size:1.65rem}.back{font-size:.68rem}.lightbox{padding:14px}.lbnav{width:42px;height:42px}.prev{left:8px}.next{right:8px}}
 </style>
@@ -86,46 +86,17 @@ function setTileSize(tile,img){
 }
 function render(){
  const grid=document.getElementById('grid'),status=document.getElementById('status'),empty=document.getElementById('empty');
- const mobile=window.matchMedia('(max-width:560px)').matches;
  status.style.display='none';
+ const oldMobile=document.getElementById('mobileGallery');if(oldMobile)oldMobile.remove();
  if(!photos.length){empty.style.display='block';grid.style.display='none';return}
- empty.style.display='none';grid.innerHTML='';
- let mobileGallery=document.getElementById('mobileGallery');if(mobileGallery)mobileGallery.remove();
- if(!mobile){
-  grid.style.display='grid';
-  photos.forEach((photo,i)=>{
-   const button=document.createElement('button');button.className='tile';button.type='button';
-   const img=document.createElement('img');img.loading=i<3?'eager':'lazy';img.decoding='async';img.alt=title+' photography by ViNi Studio';
-   img.onload=()=>setTileSize(button,img);
-   img.onerror=()=>{button.classList.add('image-error');button.textContent='Photo temporarily unavailable'};
-   img.src=publicUrl(photo.image_path,true);button.appendChild(img);grid.appendChild(button);
-   button.addEventListener('click',()=>openBox(i));
-  });return;
- }
- grid.style.display='none';mobileGallery=document.createElement('div');mobileGallery.id='mobileGallery';mobileGallery.className='mobile-gallery';
- grid.parentNode.insertBefore(mobileGallery,grid.nextSibling);
- const ratios=new Array(photos.length).fill(1);let ready=0;
- const addRows=()=>{
-  if(ready!==photos.length)return;
-  const availableWidth=mobileGallery.clientWidth||window.innerWidth-14;let row=[],sum=0;
-  const appendRow=()=>{
-   if(!row.length)return;
-   const h=Math.min(210,Math.max(125,availableWidth/sum));
-   const rowEl=document.createElement('div');rowEl.className='mobile-row';rowEl.style.height=h+'px';
-   row.forEach(i=>{
-    const button=document.createElement('button');button.className='mobile-tile';button.type='button';button.style.setProperty('--photo-ratio',ratios[i]);
-    const img=document.createElement('img');img.loading='lazy';img.decoding='async';img.alt=title+' photography by ViNi Studio';img.src=publicUrl(photos[i].image_path,true);
-    img.onerror=()=>{button.classList.add('image-error');button.textContent='Photo temporarily unavailable'};
-    button.appendChild(img);button.addEventListener('click',()=>openBox(i));rowEl.appendChild(button);
-   });
-   mobileGallery.appendChild(rowEl);row=[];sum=0;
-  };
-  photos.forEach((photo,i)=>{row.push(i);sum+=ratios[i];if(row.length>=2&&(availableWidth/sum<=185||row.length===3))appendRow()});
-  appendRow();
- };
+ empty.style.display='none';grid.style.display='grid';grid.innerHTML='';
  photos.forEach((photo,i)=>{
-  const probe=new Image();probe.onload=()=>{ratios[i]=probe.naturalWidth/Math.max(1,probe.naturalHeight);ready++;addRows()};
-  probe.onerror=()=>{ready++;addRows()};probe.src=publicUrl(photo.image_path,true);
+  const button=document.createElement('button');button.className='tile';button.type='button';button.dataset.i=i;
+  const img=document.createElement('img');img.loading=i<3?'eager':'lazy';img.decoding='async';img.alt=title+' photography by ViNi Studio';
+  img.onload=()=>setTileSize(button,img);
+  img.onerror=()=>{button.classList.add('image-error');button.textContent='Photo temporarily unavailable'};
+  img.src=publicUrl(photo.image_path,true);button.appendChild(img);grid.appendChild(button);
+  button.addEventListener('click',()=>openBox(i));
  });
 }
 async function load(){
