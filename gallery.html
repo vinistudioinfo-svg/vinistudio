@@ -73,7 +73,7 @@ const title=names[category]||'Gallery';
 document.title='ViNi Studio — '+title+' Gallery';
 let photos=[],index=0;
 function publicUrl(path,optimized=false){
- const options=optimized?{transform:{width:window.matchMedia('(max-width:900px)').matches?650:1100,quality:72}}:undefined;
+ const options=optimized?{transform:{width:window.matchMedia('(max-width:900px)').matches?650:1100,resize:'contain',quality:72}}:undefined;
  return client.storage.from('gallery').getPublicUrl(path,options).data.publicUrl;
 }
 function setTileSize(tile,img){
