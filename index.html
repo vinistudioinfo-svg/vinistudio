@@ -580,7 +580,7 @@ img{
   </div>
 
   <div class="services-grid">
-    <div class="service-card reveal" onclick="window.location.href='gallery.html?category=newborn'" role="link" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.location.href='gallery.html?category=newborn'}">
+    <div class="service-card reveal" onclick="openServiceGallery('newborn')" role="link" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openServiceGallery('newborn')}">
       <div class="service-bg" style="background:linear-gradient(160deg,#D4A88A 0%,#6B3A1F 100%)"></div>
       <div class="service-overlay"></div>
       <div class="service-content">
@@ -590,7 +590,7 @@ img{
       </div>
     </div>
 
-    <div class="service-card reveal" onclick="window.location.href='gallery.html?category=maternity'" role="link" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.location.href='gallery.html?category=maternity'}">
+    <div class="service-card reveal" onclick="openServiceGallery('maternity')" role="link" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openServiceGallery('maternity')}">
       <div class="service-bg" style="background:linear-gradient(160deg,#C4956A 0%,#5A3020 100%)"></div>
       <div class="service-overlay"></div>
       <div class="service-content">
@@ -600,7 +600,7 @@ img{
       </div>
     </div>
 
-    <div class="service-card reveal" onclick="window.location.href='gallery.html?category=kids'" role="link" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.location.href='gallery.html?category=kids'}">
+    <div class="service-card reveal" onclick="openServiceGallery('kids')" role="link" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openServiceGallery('kids')}">
       <div class="service-bg" style="background:linear-gradient(160deg,#B8855A 0%,#4A2510 100%)"></div>
       <div class="service-overlay"></div>
       <div class="service-content">
@@ -610,7 +610,7 @@ img{
       </div>
     </div>
 
-    <div class="service-card reveal" onclick="window.location.href='gallery.html?category=family'" role="link" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();window.location.href='gallery.html?category=family'}">
+    <div class="service-card reveal" onclick="openServiceGallery('family')" role="link" tabindex="0" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openServiceGallery('family')}">
       <div class="service-bg" style="background:linear-gradient(160deg,#E2C49A 0%,#7A5030 100%)"></div>
       <div class="service-overlay"></div>
       <div class="service-content">
@@ -1231,6 +1231,29 @@ loadHeroSlideshow();
 loadServiceCardCovers();
 loadSitePhotos();
 
+
+// Preserve the services scroll position when opening and returning from a gallery.
+function openServiceGallery(category){
+  try{
+    sessionStorage.setItem('viniGalleryReturn',JSON.stringify({scrollY:window.scrollY,category}));
+  }catch(e){}
+  window.location.href='gallery.html?category='+encodeURIComponent(category);
+}
+window.addEventListener('pageshow',()=>{
+  let saved=null;
+  try{
+    saved=sessionStorage.getItem('viniGalleryReturn');
+    if(saved) sessionStorage.removeItem('viniGalleryReturn');
+  }catch(e){}
+  if(!saved) return;
+  try{
+    const state=JSON.parse(saved);
+    const restore=()=>window.scrollTo({top:Math.max(0,Number(state.scrollY)||0),left:0,behavior:'instant'});
+    requestAnimationFrame(()=>requestAnimationFrame(restore));
+    window.addEventListener('load',restore,{once:true});
+    setTimeout(restore,250);
+  }catch(e){}
+});
 
 // Loader
 window.addEventListener('load',()=>{
