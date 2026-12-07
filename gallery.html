@@ -17,10 +17,9 @@ header{height:72px;padding:0 4.8vw;display:flex;align-items:center;justify-conte
 .back{color:var(--brown);text-decoration:none;font-size:.75rem;letter-spacing:1px;text-transform:uppercase}
 main{padding:0 7px 50px;max-width:1500px;margin:auto;background:#111}
 .status{text-align:center;color:var(--cream);padding:80px 10px;font-size:.9rem}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:start;margin:0}
-.gallery-column{display:flex;flex-direction:column;gap:10px;min-width:0}
-.tile{display:block;width:100%;border:0;padding:0;margin:0;background:none;cursor:pointer;border-radius:0;overflow:hidden;line-height:0}
-.tile img{width:100%;height:auto;display:block;object-fit:contain;transition:transform .45s ease}
+.grid{column-count:3;column-gap:10px;margin:0}
+.tile{display:inline-block;vertical-align:top;width:100%;border:0;padding:0;margin:0 0 10px;background:none;cursor:pointer;border-radius:0;overflow:hidden;line-height:0;break-inside:avoid}
+.tile img{width:100%;height:auto;display:block;object-fit:contain}
 .tile:hover img{transform:scale(1.015)}
 .empty{padding:70px 20px;text-align:center;color:var(--muted);border:1px dashed var(--brown);border-radius:18px;background:var(--cream);margin:40px 20px}
 .lightbox{display:none;position:fixed;inset:0;background:rgba(15,10,7,.96);z-index:20;align-items:center;justify-content:center;padding:24px}
@@ -30,9 +29,9 @@ main{padding:0 7px 50px;max-width:1500px;margin:auto;background:#111}
 .lbnav{position:absolute;top:50%;transform:translateY(-50%);background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:50%;width:48px;height:48px;font-size:1.4rem;cursor:pointer}
 .prev{left:18px}.next{right:18px}
 .count{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);color:#fff;font-size:.78rem;letter-spacing:1px}
-@media(max-width:900px){header{padding:0 5vw}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.gallery-column{gap:8px}}
-@media(max-width:560px){.grid{gap:6px}.gallery-column{gap:6px}}
-@media(max-width:560px){header{height:64px}.brand{font-size:1.65rem}.back{font-size:.68rem}.grid{column-gap:6px}.lightbox{padding:14px}.lbnav{width:42px;height:42px}.prev{left:8px}.next{right:8px}}
+@media(max-width:900px){header{padding:0 5vw}.grid{column-count:2;column-gap:8px}.tile{margin-bottom:8px}}
+@media(max-width:560px){.grid{column-gap:6px}.tile{margin-bottom:6px}}
+@media(max-width:560px){header{height:64px}.brand{font-size:1.65rem}.back{font-size:.68rem}.lightbox{padding:14px}.lbnav{width:42px;height:42px}.prev{left:8px}.next{right:8px}}
 </style>
 </head>
 <body>
@@ -68,42 +67,26 @@ const title=names[category]||'Gallery';
 document.title='ViNi Studio — '+title+' Gallery';
 let photos=[],index=0;
 function publicUrl(path){return client.storage.from('gallery').getPublicUrl(path).data.publicUrl}
-async function render(){
+function render(){
  const grid=document.getElementById('grid'),status=document.getElementById('status'),empty=document.getElementById('empty');
  status.style.display='none';
  if(!photos.length){empty.style.display='block';grid.style.display='none';return}
  empty.style.display='none';
- grid.style.display='grid';
+ grid.style.display='block';
  grid.innerHTML='';
- const columnCount=window.matchMedia('(max-width:900px)').matches?2:3;
- const columns=Array.from({length:columnCount},()=>{
-   const col=document.createElement('div');
-   col.className='gallery-column';
-   grid.appendChild(col);
-   return col;
- });
- const ratios=await Promise.all(photos.map(photo=>new Promise(resolve=>{
-   const image=new Image();
-   image.onload=()=>resolve((image.naturalHeight||1)/(image.naturalWidth||1));
-   image.onerror=()=>resolve(1);
-   image.src=publicUrl(photo.image_path);
- })));
- const heights=Array(columnCount).fill(0);
  photos.forEach((photo,i)=>{
-   const colIndex=heights.indexOf(Math.min(...heights));
    const button=document.createElement('button');
    button.className='tile';
    button.type='button';
    button.dataset.i=i;
    const img=document.createElement('img');
-   img.loading=i<6?'eager':'lazy';
+   img.loading=i<4?'eager':'lazy';
    img.decoding='async';
    img.src=publicUrl(photo.image_path);
    img.alt=title+' photography by ViNi Studio';
    button.appendChild(img);
-   columns[colIndex].appendChild(button);
+   grid.appendChild(button);
    button.addEventListener('click',()=>openBox(i));
-   heights[colIndex]+=ratios[i];
  });
 }
 async function load(){
