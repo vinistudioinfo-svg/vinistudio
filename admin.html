@@ -173,7 +173,6 @@ $('upload').onclick=async()=>{
  $('files').value='';$('upload').disabled=false;await loadAll();
 };
 async function deletePhoto(id){
- if(!confirm('Delete this photo permanently?'))return;
  const q=await client.from('gallery_photos').select('image_path').eq('id',id).single();if(q.error){alert(q.error.message);return}
  const s=await client.storage.from('gallery').remove([q.data.image_path]);if(s.error){alert(s.error.message);return}
  const d=await client.from('gallery_photos').delete().eq('id',id);if(d.error){alert(d.error.message);return}
@@ -294,7 +293,6 @@ async function replaceSitePhoto(section,file){
 }
 
 async function deleteSitePhoto(section){
-  if(!confirm('Delete the '+sitePhotoNames[section]+' website photo? The original website photo will return.'))return;
   const q=await client.from('site_photos').select('*').eq('section',section).maybeSingle();
   if(q.error){alert(q.error.message);return}
   if(!q.data){await loadSitePhotos();return}
@@ -356,7 +354,6 @@ async function replaceCover(category,file){
 }
 
 async function deleteCover(category){
-  if(!confirm('Delete the '+coverNames[category]+' card photo? The card will return to its default background.'))return;
   const q=await client.from('service_card_covers').select('*').eq('category',category).maybeSingle();
   if(q.error){alert(q.error.message);return}
   if(!q.data){await loadCovers();return}
