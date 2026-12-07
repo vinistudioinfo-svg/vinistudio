@@ -17,8 +17,8 @@ header{height:72px;padding:0 4.8vw;display:flex;align-items:center;justify-conte
 .back{color:var(--brown);text-decoration:none;font-size:.75rem;letter-spacing:1px;text-transform:uppercase}
 main{padding:0 7px 50px;max-width:1500px;margin:auto;background:#111}
 .status{text-align:center;color:var(--cream);padding:80px 10px;font-size:.9rem}
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:8px;gap:10px;align-items:start;margin:0}
-.tile{display:block;align-self:start;width:100%;min-width:0;border:0;padding:0;margin:0;background:none;cursor:pointer;border-radius:0;overflow:hidden;line-height:0;grid-row-end:span 30}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-flow:row;grid-auto-rows:6px;gap:10px;align-items:start;margin:0}
+.tile{display:block;align-self:start;width:100%;min-width:0;border:0;padding:0;margin:0;background:none;cursor:pointer;border-radius:0;overflow:hidden;line-height:0;grid-row-end:span 1}
 .tile img{width:100%;height:auto;display:block;object-fit:contain}
 .tile:hover img{transform:scale(1.01)}
 .tile.image-error{background:#29221d;min-height:100px;display:flex;align-items:center;justify-content:center;color:#FAF6F0;font:12px 'DM Sans',sans-serif;line-height:1.4;padding:12px;text-align:center}
@@ -67,12 +67,15 @@ const names={newborn:'Newborn',maternity:'Maternity',kids:'Kids',family:'Family'
 const title=names[category]||'Gallery';
 document.title='ViNi Studio — '+title+' Gallery';
 let photos=[],index=0;
-function publicUrl(path){return client.storage.from('gallery').getPublicUrl(path).data.publicUrl}
+function publicUrl(path,optimized=false){
+ const options=optimized?{transform:{width:window.matchMedia('(max-width:900px)').matches?650:1100,quality:72}}:undefined;
+ return client.storage.from('gallery').getPublicUrl(path,options).data.publicUrl;
+}
 function setTileSize(tile,img){
  if(!img.naturalWidth||!img.naturalHeight)return;
  const grid=document.getElementById('grid');
  const styles=getComputedStyle(grid);
- const rowUnit=parseFloat(styles.gridAutoRows)||8;
+ const rowUnit=parseFloat(styles.gridAutoRows)||6;
  const rowGap=parseFloat(styles.rowGap)||0;
  const width=tile.getBoundingClientRect().width;
  const imageHeight=width*(img.naturalHeight/img.naturalWidth);
@@ -92,15 +95,16 @@ function render(){
    button.type='button';
    button.dataset.i=i;
    const img=document.createElement('img');
-   img.loading=i<4?'eager':'lazy';
+   img.loading=i<3?'eager':'lazy';
    img.decoding='async';
+   if(i<3)img.fetchPriority='high';
    img.alt=title+' photography by ViNi Studio';
    img.onload=()=>setTileSize(button,img);
    img.onerror=()=>{
      button.classList.add('image-error');
      button.textContent='Photo temporarily unavailable';
    };
-   img.src=publicUrl(photo.image_path);
+   img.src=publicUrl(photo.image_path,true);
    button.appendChild(img);
    grid.appendChild(button);
    button.addEventListener('click',()=>openBox(i));
