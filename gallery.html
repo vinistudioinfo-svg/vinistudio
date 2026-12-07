@@ -36,7 +36,7 @@ main{padding:0 7px 50px;max-width:1500px;margin:auto;background:#111}
 </style>
 </head>
 <body>
-<header><a class="brand" href="index.html">ViNi Studio</a><a class="back" href="index.html#services">← Back to Services</a></header>
+<header><a class="brand" href="index.html">ViNi Studio</a><a class="back" href="index.html#services" onclick="returnToServices(event)">← Back to Services</a></header>
 <main>
 <div id="status" class="status">Loading gallery…</div>
 <div id="grid" class="grid" style="display:none"></div>
@@ -50,6 +50,17 @@ main{padding:0 7px 50px;max-width:1500px;margin:auto;background:#111}
 const SUPABASE_URL="https://qnkkrlixthefoyooizbe.supabase.co";
 const SUPABASE_KEY="sb_publishable_7fkwoAKl0lMoMuIP-FnvAQ_zOZXMX0p";
 const client=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+function returnToServices(event){
+  event.preventDefault();
+  try{
+    const referrer=new URL(document.referrer);
+    if(referrer.origin===location.origin && history.length>1){
+      history.back();
+      return;
+    }
+  }catch(e){}
+  location.href='index.html#services';
+}
 const params=new URLSearchParams(location.search);
 const category=(params.get('category')||'newborn').toLowerCase();
 const names={newborn:'Newborn',maternity:'Maternity',kids:'Kids',family:'Family'};
